@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1011">
+  <title>Chengalpattu Community Survey</title>
+  <style>
+  :root {
+    color-scheme: dark;
+    --bg: #080b16;
+    --panel: rgba(17, 22, 39, .87);
+    --line: rgba(189, 201, 255, .13);
+    --text: #f3f5ff;
+    --muted: #a4abc2;
+    --lime: #c4fb76;
+    --cyan: #77e7e7;
+    --violet: #9a8bff;
+    --radius: 24px;
+    font-family: "Noto Sans Tamil", "Latha", "Vijaya", "Segoe UI", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { min-width: 320px; min-height: 100%; background: var(--bg); }
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .scene { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(29, 36, 70, .42), transparent 70%); }
+  .scene::before {
+    position: absolute;
+    inset: -50%;
+    background-image: linear-gradient(rgba(165, 181, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(165, 181, 255, .035) 1px, transparent 1px);
+    background-size: 58px 58px;
+    mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 70%, transparent);
+    content: "";
+    transform: perspective(580px) rotateX(58deg) translateY(17%);
+    transform-origin: center bottom;
+    animation: grid-drift 28s linear infinite;
+  }
+  .scene::after {
+    position: absolute;
+    inset: -80%;
+    background: conic-gradient(from 180deg at 50% 50%, transparent 0 25%, rgba(117, 231, 231, .07) 31%, transparent 38% 56%, rgba(154, 139, 255, .09) 62%, transparent 68% 100%);
+    filter: blur(52px);
+    content: "";
+    animation: aurora-turn 44s linear infinite;
+  }
+  .orb { position: absolute; width: clamp(240px, 38vw, 620px); aspect-ratio: 1; border-radius: 50%; filter: blur(85px); opacity: .31; animation: orb-float 18s ease-in-out infinite alternate; }
+  .orb-one { top: -25%; left: -11%; background: #604dff; }
+  .orb-two { top: 10%; right: -20%; background: #00c8ba; animation-delay: -7s; animation-duration: 22s; }
+  .orb-three { bottom: -34%; left: 36%; width: clamp(220px, 30vw, 490px); background: #4667ff; animation-delay: -12s; animation-duration: 25s; }
+  .orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(94vw, 1250px);
+    height: min(94vw, 1250px);
+    border: 1px solid rgba(151, 174, 255, .09);
+    border-radius: 50%;
+    box-shadow: 0 0 60px rgba(119, 231, 231, .025), inset 0 0 60px rgba(154, 139, 255, .025);
+    animation: orbit-turn 70s linear infinite;
+  }
+  .orbit::before, .orbit::after { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); content: ""; box-shadow: 0 0 18px 5px rgba(119, 231, 231, .45); }
+  .orbit::before { top: 15%; left: 12%; }
+  .orbit::after { right: 8%; bottom: 25%; width: 5px; height: 5px; background: var(--lime); box-shadow: 0 0 16px 4px rgba(196, 251, 118, .45); }
+  .orbit-two { width: min(72vw, 960px); height: min(72vw, 960px); border-color: rgba(154, 139, 255, .09); animation-duration: 95s; animation-direction: reverse; }
+  .spark {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #d9e8ff;
+    box-shadow: 0 0 12px 3px rgba(160, 188, 255, .55);
+    animation: sparkle 3s ease-in-out infinite alternate;
+  }
+  .spark-one { top: 18%; left: 22%; }
+  .spark-two { top: 71%; left: 16%; animation-delay: -1.2s; }
+  .spark-three { top: 28%; right: 17%; animation-delay: -2s; }
+  .spark-four { right: 27%; bottom: 13%; animation-delay: -.6s; }
+  @keyframes grid-drift { to { background-position: 0 58px, 58px 0; } }
+  @keyframes aurora-turn { to { transform: rotate(360deg); } }
+  @keyframes orb-float { from { transform: translate3d(-4%, -3%, 0) scale(.9); } to { transform: translate3d(8%, 9%, 0) scale(1.13); } }
+  @keyframes orbit-turn { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  @keyframes sparkle { from { opacity: .25; transform: scale(.65); } to { opacity: 1; transform: scale(1.7); } }
+  @keyframes enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes shine { to { background-position: 200% center; } }
+
+  button, input { font: inherit; }
+  button { color: inherit; }
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: min(100% - clamp(32px, 7vw, 120px), 1540px);
+    min-height: 100vh;
+    min-height: 100svh;
+    grid-template-rows: auto 1fr auto auto;
+    margin: 0 auto;
+    padding: clamp(20px, 3.2vh, 38px) 0 clamp(16px, 3vh, 30px);
+  }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .brand-mark {
+    position: relative;
+    display: grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid rgba(196, 251, 118, .35);
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(196, 251, 118, .2), rgba(119, 231, 231, .08));
+    box-shadow: 0 0 32px rgba(196, 251, 118, .12), inset 0 1px rgba(255, 255, 255, .1);
+    color: var(--lime);
+    font-size: 21px;
+  }
+  .brand-name { font-size: 14px; font-weight: 680; letter-spacing: .025em; }
+  .brand-sub { margin-top: 3px; color: var(--muted); font-size: 11px; }
+  .session-tag { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; background: rgba(17, 22, 39, .58); color: #cbd2e9; font-size: 11px; white-space: nowrap; backdrop-filter: blur(12px); }
+  .session-tag::before { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); content: ""; box-shadow: 0 0 12px rgba(196, 251, 118, .8); }
+
+  .workspace { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); align-items: center; gap: clamp(38px, 7vw, 112px); padding: clamp(30px, 7vh, 78px) 0; }
+  .intro { position: relative; max-width: 600px; animation: enter .7s ease both; }
+  .intro::after { display: block; width: min(100%, 390px); height: 1px; margin-top: 32px; background: linear-gradient(90deg, rgba(119, 231, 231, .5), rgba(154, 139, 255, .06), transparent); content: ""; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 23px; color: var(--cyan); font-size: 11px; font-weight: 730; letter-spacing: .18em; text-transform: uppercase; }
+  .eyebrow::before { width: 26px; height: 1px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); content: ""; }
+  h1 { margin: 0; font-size: clamp(42px, 6.3vw, 86px); font-weight: 650; letter-spacing: -.065em; line-height: 1.02; }
+  h1 span { display: block; margin-top: 8px; background: linear-gradient(100deg, var(--lime), var(--cyan) 48%, #c1a8ff 90%); background-clip: text; background-size: 200% auto; color: transparent; -webkit-background-clip: text; animation: shine 8s linear infinite; }
+  .intro-copy { max-width: 475px; margin: 22px 0 0; color: #b0b8d0; font-size: clamp(14px, 1.15vw, 17px); line-height: 1.8; }
+  .intro-caption { display: flex; align-items: center; gap: 10px; margin-top: 25px; color: #d1d8ee; font-size: 12px; }
+  .caption-mark { display: grid; width: 26px; height: 26px; place-items: center; border: 1px solid rgba(119, 231, 231, .23); border-radius: 9px; background: rgba(119, 231, 231, .08); color: var(--cyan); }
+
+  #quiz { width: 100%; max-width: 760px; justify-self: end; animation: enter .6s .08s ease both; }
+  .progress-card { padding: 18px 21px 19px; border: 1px solid var(--line); border-radius: 17px; background: rgba(15, 20, 36, .72); box-shadow: 0 18px 60px rgba(0, 0, 0, .2), inset 0 1px rgba(255, 255, 255, .035); backdrop-filter: blur(22px); }
+  .progress-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
+  .progress-meta strong { color: var(--text); font-weight: 650; }
+  .progress-track { height: 5px; margin-top: 13px; overflow: hidden; border-radius: 9px; background: rgba(255, 255, 255, .1); }
+  .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--lime)); box-shadow: 0 0 15px rgba(119, 231, 231, .45); transition: width .45s cubic-bezier(.2, .8, .2, 1); }
+  .section-label { display: flex; align-items: center; gap: 9px; margin: 20px 2px 12px; color: #d7ddf1; font-size: 12px; font-weight: 620; }
+  .section-icon { color: var(--lime); text-shadow: 0 0 12px rgba(196, 251, 118, .7); }
+  .question-card { min-height: 340px; padding: clamp(23px, 3.1vw, 39px); border: 1px solid rgba(195, 205, 255, .16); border-radius: var(--radius); background: linear-gradient(145deg, rgba(24, 30, 52, .9), rgba(14, 18, 33, .92)); box-shadow: 0 30px 90px rgba(0, 0, 0, .36), inset 0 1px rgba(255, 255, 255, .06); backdrop-filter: blur(24px); animation: enter .32s ease both; }
+  .question-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .question-number { color: var(--lime); font-size: 11px; font-weight: 730; letter-spacing: .15em; text-transform: uppercase; }
+  .question-type { padding: 6px 9px; border: 1px solid rgba(154, 139, 255, .19); border-radius: 999px; background: rgba(154, 139, 255, .07); color: #c1b9ff; font-size: 10px; }
+  h2 { margin: 22px 0 7px; font-size: clamp(21px, 2.2vw, 30px); font-weight: 620; line-height: 1.5; letter-spacing: -.025em; }
+  .english { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+  .answer-area { display: grid; gap: 11px; margin-top: 25px; }
+  .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .choice { display: flex; min-height: 59px; align-items: center; gap: 12px; padding: 12px 15px; border: 1px solid rgba(195, 205, 255, .13); border-radius: 15px; background: rgba(255, 255, 255, .035); color: #e6e9f8; cursor: pointer; transition: border-color .2s ease, background .2s ease, transform .2s ease, box-shadow .2s ease; }
+  .choice:hover { transform: translateY(-2px); border-color: rgba(119, 231, 231, .38); background: rgba(119, 231, 231, .06); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+  .choice:has(input:checked) { border-color: rgba(196, 251, 118, .58); background: linear-gradient(110deg, rgba(196, 251, 118, .1), rgba(119, 231, 231, .055)); box-shadow: inset 0 0 24px rgba(196, 251, 118, .035), 0 0 16px rgba(196, 251, 118, .055); }
+  .choice:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+  .choice input { width: 17px; height: 17px; margin: 0; accent-color: var(--lime); flex: 0 0 auto; }
+  .choice-copy { display: grid; gap: 3px; font-size: 13px; line-height: 1.45; }
+  .choice-copy small { color: #9fa8c1; font-size: 11px; }
+  .hint { margin: -1px 0 2px; color: #aeb8d3; font-size: 12px; }
+  .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  .field { display: grid; gap: 7px; }
+  .field-label { color: #d4dbef; font-size: 12px; }
+  .text-input { width: 100%; min-height: 48px; padding: 11px 13px; border: 1px solid rgba(195, 205, 255, .16); border-radius: 13px; outline: none; background: rgba(255, 255, 255, .04); color: var(--text); transition: border-color .18s ease, box-shadow .18s ease; }
+  .text-input::placeholder { color: #78829e; }
+  .text-input:focus { border-color: rgba(119, 231, 231, .62); box-shadow: 0 0 0 3px rgba(119, 231, 231, .09); }
+  .conditional { display: none; margin-top: 14px; padding-top: 15px; border-top: 1px solid var(--line); }
+  .conditional.visible { display: block; animation: enter .22s ease both; }
+  .subquestion { margin: 0 0 10px; color: #d4dbef; font-size: 12px; }
+  .controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; }
+  .controls-right { display: flex; align-items: center; gap: 9px; }
+  .btn { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255, 255, 255, .045); color: #dbe0f2; font-size: 13px; font-weight: 580; cursor: pointer; transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(119, 231, 231, .35); background: rgba(255, 255, 255, .085); }
+  .btn:disabled { opacity: .36; cursor: not-allowed; }
+  .btn-primary { border-color: rgba(196, 251, 118, .42); background: linear-gradient(110deg, var(--lime), #87e5cf); color: #131b23; font-weight: 750; box-shadow: 0 6px 24px rgba(135, 229, 207, .2); }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(110deg, #d6ff9e, #a5f2df); box-shadow: 0 9px 30px rgba(135, 229, 207, .3); }
+  .btn-quiet { border-color: transparent; background: transparent; color: #abb3ca; }
+  button:focus-visible, .choice:focus-within { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  .privacy { margin: 0; color: #8b93aa; font-size: 11px; line-height: 1.6; text-align: center; }
+  .footer-note { margin-top: 10px; color: #737d99; font-size: 10px; text-align: center; }
+  .completion { padding: clamp(25px, 4vw, 42px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: 0 30px 90px rgba(0, 0, 0, .35); text-align: center; backdrop-filter: blur(22px); animation: enter .35s ease both; }
+  .complete-icon { display: grid; width: 60px; height: 60px; margin: 0 auto 15px; place-items: center; border: 1px solid rgba(196, 251, 118, .35); border-radius: 19px; background: rgba(196, 251, 118, .1); color: var(--lime); font-size: 27px; box-shadow: 0 0 30px rgba(196, 251, 118, .12); }
+  .completion h2 { margin: 0 0 8px; }
+  .completion p { max-width: 440px; margin: 0 auto; color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .summary { margin: 24px 0; padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: rgba(0, 0, 0, .12); color: #dce5fa; font-size: 13px; text-align: left; }
+  .summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .summary-row:last-child { border-bottom: 0; }
+  .summary-row span:last-child { color: var(--lime); }
+
+  @media (min-width: 1500px) {
+    .workspace { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); }
+    .intro { max-width: 660px; }
+  }
+  @media (max-width: 900px) {
+    .app-shell { width: min(100% - 48px, 740px); grid-template-rows: auto auto 1fr auto auto; }
+    .workspace { grid-template-columns: 1fr; gap: 25px; padding: 32px 0 22px; }
+    .intro { max-width: none; text-align: center; }
+    .intro::after { margin: 21px auto 0; }
+    .eyebrow { margin-bottom: 13px; }
+    h1 { font-size: clamp(38px, 8vw, 64px); }
+    .intro-copy { margin: 13px auto 0; }
+    .intro-caption { justify-content: center; margin-top: 15px; }
+    #quiz { justify-self: center; }
+    .privacy { margin-top: 4px; }
+  }
+  @media (max-width: 560px) {
+    .app-shell { width: min(100% - 30px, 500px); padding: 16px 0 13px; }
+    .brand { gap: 9px; }
+    .brand-mark { width: 39px; height: 39px; border-radius: 13px; font-size: 18px; }
+    .brand-name { font-size: 11px; }
+    .brand-sub { font-size: 9px; }
+    .session-tag { gap: 6px; padding: 7px 9px; font-size: 9px; }
+    .workspace { gap: 14px; padding: 26px 0 17px; }
+    .eyebrow { gap: 7px; font-size: 9px; letter-spacing: .13em; }
+    .eyebrow::before { width: 19px; }
+    h1 { font-size: clamp(34px, 10.1vw, 47px); }
+    .intro-copy { max-width: 370px; font-size: 12px; line-height: 1.65; }
+    .intro-caption { margin-top: 11px; font-size: 10px; }
+    .caption-mark { width: 23px; height: 23px; }
+    .progress-card { padding: 13px 15px 14px; }
+    .progress-meta { font-size: 11px; }
+    .section-label { align-items: flex-start; margin: 16px 2px 9px; font-size: 10px; line-height: 1.5; }
+    .question-card { min-height: 0; padding: 20px 17px; border-radius: 20px; }
+    .question-number { font-size: 10px; }
+    .question-type { padding: 5px 8px; font-size: 9px; }
+    h2 { margin-top: 17px; font-size: 20px; line-height: 1.48; }
+    .english { font-size: 12px; }
+    .answer-area { margin-top: 19px; }
+    .choices, .field-grid { grid-template-columns: 1fr; gap: 8px; }
+    .choice { min-height: 49px; padding: 10px 12px; border-radius: 13px; }
+    .choice-copy { font-size: 12px; }
+    .choice-copy small { font-size: 10px; }
+    .controls { margin-top: 12px; }
+    .controls-right { gap: 5px; }
+    .btn { min-height: 41px; padding: 0 11px; border-radius: 11px; font-size: 11px; }
+    .privacy { font-size: 10px; }
+    .footer-note { margin-top: 7px; font-size: 9px; }
+    .orbit-two { width: 130vw; height: 130vw; }
+    .scene::before { background-size: 42px 42px; }
+  }
+  @media (max-height: 800px) and (min-width: 901px) {
+    .app-shell { padding-top: 10px; padding-bottom: 8px; }
+    .workspace { padding-top: 10px; padding-bottom: 10px; }
+    .intro::after { margin-top: 22px; }
+    .question-card { min-height: 0; padding-top: 20px; padding-bottom: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  </style>
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <span class="orb orb-one"></span><span class="orb orb-two"></span><span class="orb orb-three"></span>
+    <span class="orbit"></span><span class="orbit orbit-two"></span>
+    <span class="spark spark-one"></span><span class="spark spark-two"></span><span class="spark spark-three"></span><span class="spark spark-four"></span>
+  </div>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✳</div>
+        <div>
+          <div class="brand-name">தமிழமுதம் அறக்கட்டளை</div>
+          <div class="brand-sub">Thamizhamutham Arakkattalai</div>
+        </div>
+      </div>
+      <div class="session-tag">Private session</div>
+    </header>
+
+    <div class="workspace">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow">Community voices matter</div>
+        <h1 id="page-title">Chengalpattu <span>Community Survey</span></h1>
+        <p class="intro-copy">A socio-economic &amp; skill assessment to understand your household, community needs, and opportunities for young people.</p>
+        <div class="intro-caption"><span class="caption-mark">✳</span>31 thoughtful questions · Your voice shapes your community</div>
+      </section>
+      <section id="quiz" aria-live="polite"></section>
+    </div>
+    <p class="privacy">Your answers stay in this browser session. They are not uploaded or saved.</p>
+    <footer class="footer-note">Made with care for the Chengalpattu community · 2026</footer>
+  </main>
+
+  <script>
+    const yesNo = [
+      ["ஆம்", "Yes"],
+      ["இல்லை", "No"]
+    ];
+
+    const questions = [
+      { section: "குடும்ப அமைப்பு மற்றும் சமூக விவரங்கள் · Family & social profile", title: "உங்கள் குடும்ப வகை என்ன?", en: "What type of family do you belong to?", options: [
+        ["கூட்டுக் குடும்பம்", "Joint family"], ["தனிக்குடும்பம்", "Nuclear family"], ["ஒற்றைப் பெற்றோர் குடும்பம்", "Single-parent family"]
+      ]},
+      { section: "குடும்ப அமைப்பு மற்றும் சமூக விவரங்கள் · Family & social profile", title: "குடும்பத்தில் உள்ள மொத்த உறுப்பினர்களின் எண்ணிக்கை எத்தனை?", en: "How many people are in your household?", type: "fields", fields: [
+        ["ஆண்கள்", "Men"], ["பெண்கள்", "Women"], ["மொத்தம்", "Total members"]
+      ]},
+      { section: "குடும்ப அமைப்பு மற்றும் சமூக விவரங்கள் · Family & social profile", title: "குடும்பத் தலைவர் யார்?", en: "Who is the head of the household?", options: [["ஆண்", "Male"], ["பெண்", "Female"]] },
+      { section: "குடும்ப அமைப்பு மற்றும் சமூக விவரங்கள் · Family & social profile", title: "நீங்கள் எந்த சமூகப் பிரிவைச் சேர்ந்தவர்?", en: "Which social category do you belong to?", options: [
+        ["பொதுப் பிரிவு", "OC · Open Category"], ["பிற்படுத்தப்பட்டோர்", "BC / BCM"], ["மிகவும் பிற்படுத்தப்பட்டோர்", "MBC / DNC"], ["பட்டியலினத்தவர்", "SC / SCA"], ["பழங்குடியினர்", "ST"]
+      ]},
+      { section: "குடும்ப அமைப்பு மற்றும் சமூக விவரங்கள் · Family & social profile", title: "உங்கள் குடும்பத்தின் தாய்மொழி மற்றும் மதம் என்ன?", en: "What are your household's mother tongue and religion?", type: "fields", fields: [["தாய்மொழி", "Mother tongue"], ["மதம்", "Religion"]] },
+      { section: "குடும்ப அமைப்பு மற்றும் சமூக விவரங்கள் · Family & social profile", title: "குடும்பத்தில் மாற்றுத்திறனாளிகள் அல்லது நாள்பட்ட நோயால் பாதிக்கப்பட்டவர்கள் யாரேனும் உள்ளனரா?", en: "Does anyone in the household have a disability or chronic illness?", options: yesNo, followup: { on: "ஆம்", label: "விவரம் · Please share details (optional)" } },
+
+      { section: "பொருளாதார நிலை மற்றும் வாழ்வாதாரம் · Economic status & livelihood", title: "குடும்பத்தின் முதன்மை வருமானம் ஈட்டுபவர் யார்?", en: "Who is the main breadwinner in your household?", options: [
+        ["தந்தை", "Father"], ["தாய்", "Mother"], ["மகன் / மகள்", "Son / daughter"], ["மற்றவர்கள்", "Other"]
+      ], followup: { on: "மற்றவர்கள்", label: "குறிப்பிடுக · Please specify (optional)" } },
+      { section: "பொருளாதார நிலை மற்றும் வாழ்வாதாரம் · Economic status & livelihood", title: "முதன்மை வருமானம் ஈட்டுபவரின் தொழில் என்ன?", en: "What is the main breadwinner's occupation?", options: [
+        ["விவசாயம் / விவசாயக் கூலி", "Farming / agricultural labour"], ["தினக்கூலி / கட்டுமானத் தொழில்", "Daily wage / construction"], ["தனியார் நிறுவன ஊழியர் / தொழிற்சாலை", "Private company / factory employee"], ["அரசு ஊழியர்", "Government employee"], ["சுயதொழில் / சிறு வியாபாரம்", "Self-employed / small business"], ["வேலையில்லாதவர்", "Unemployed"]
+      ]},
+      { section: "பொருளாதார நிலை மற்றும் வாழ்வாதாரம் · Economic status & livelihood", title: "உங்கள் குடும்பத்தின் மொத்த ஆண்டு வருமானம் எவ்வளவு?", en: "What is your household's total annual income?", options: [
+        ["ரூ. 50,000-க்கு கீழ்", "Below ₹50,000"], ["ரூ. 50,001 – ரூ. 1,00,000", "₹50,001 – ₹1,00,000"], ["ரூ. 1,00,001 – ரூ. 2,50,000", "₹1,00,001 – ₹2,50,000"], ["ரூ. 2,50,000-க்கு மேல்", "Above ₹2,50,000"]
+      ]},
+      { section: "பொருளாதார நிலை மற்றும் வாழ்வாதாரம் · Economic status & livelihood", title: "குடும்பத்தில் வருமானம் ஈட்டும் மொத்த நபர்கள் எத்தனை பேர்?", en: "How many household members earn an income?", options: [["1 நபர்", "1 person"], ["2 நபர்கள்", "2 people"], ["3 அல்லது அதற்கு மேற்பட்டோர்", "3 or more people"]] },
+      { section: "பொருளாதார நிலை மற்றும் வாழ்வாதாரம் · Economic status & livelihood", title: "நீங்கள் வசிக்கும் வீட்டின் தன்மை என்ன?", en: "What is your housing situation?", options: [["சொந்த வீடு", "Owned home"], ["வாடகை வீடு", "Rented home"], ["குத்தகை / அரசு வழங்கிய வீடு", "Leased / government-provided home"]] },
+      { section: "பொருளாதார நிலை மற்றும் வாழ்வாதாரம் · Economic status & livelihood", title: "வீட்டின் கட்டுமான அமைப்பு எவ்வாறு உள்ளது?", en: "What is your home's construction type?", options: [["குடிசை வீடு", "Katcha"], ["ஓட்டு வீடு / ஆஸ்பெஸ்டாஸ்", "Semi-pucca / tiled or asbestos"], ["கான்கிரீட் வீடு", "Pucca / concrete"]] },
+      { section: "பொருளாதார நிலை மற்றும் வாழ்வாதாரம் · Economic status & livelihood", title: "உங்கள் குடும்பத்திற்குச் சொந்தமாக விவசாய நிலம் உள்ளதா?", en: "Does your household own agricultural land?", options: yesNo, followup: { on: "ஆம்", label: "எத்தனை ஏக்கர்? · Acres (optional)", input: "number" } },
+      { section: "பொருளாதார நிலை மற்றும் வாழ்வாதாரம் · Economic status & livelihood", title: "குடும்பத்திற்கு ஏதேனும் கடன் சுமை உள்ளதா?", en: "Does your household have any outstanding loans?", options: yesNo, followup: { on: "ஆம்", label: "வங்கி / மகளிர் சுயஉதவிக் குழு / தனிநபர் கடன் · Bank / self-help group / personal loan (optional)" } },
+
+      { section: "அரசு ஆவணங்கள் மற்றும் நலத்திட்டங்கள் · Documents & social entitlements", title: "உங்களிடம் குடும்ப அட்டை (Ration Card) உள்ளதா? அதன் வகை என்ன?", en: "Does your household have a ration card? What type?", options: [
+        ["PHH", "Priority Household · Rice"], ["AAY", "Antyodaya Anna Yojana · 35 kg rice"], ["NPHH", "Non-Priority Household"], ["இல்லை", "No ration card"]
+      ]},
+      { section: "அரசு ஆவணங்கள் மற்றும் நலத்திட்டங்கள் · Documents & social entitlements", title: "குடும்ப உறுப்பினர்கள் அனைவருக்கும் ஆதார் அட்டை உள்ளதா?", en: "Do all household members have an Aadhaar card?", options: [
+        ["அனைவருக்கும் உள்ளது", "Yes, everyone has one"], ["சிலருக்கு இல்லை", "No, some members do not"]
+      ], followup: { on: "சிலருக்கு இல்லை", label: "எத்தனை பேருக்கு இல்லை? · How many do not have one? (optional)", input: "number" } },
+      { section: "அரசு ஆவணங்கள் மற்றும் நலத்திட்டங்கள் · Documents & social entitlements", title: "உங்களிடம் CMCHIS அல்லது ஆயுஷ்மான் பாரத் மருத்துவக் காப்பீட்டு அட்டை உள்ளதா?", en: "Does your household have a CMCHIS or Ayushman Bharat health insurance card?", options: yesNo },
+      { section: "அரசு ஆவணங்கள் மற்றும் நலத்திட்டங்கள் · Documents & social entitlements", title: "குடும்ப உறுப்பினர்களிடம் சாதிச் சான்றிதழ் மற்றும் வருமானச் சான்றிதழ் உள்ளதா?", en: "Do household members have community and income certificates?", options: [
+        ["இரண்டும் உள்ளன", "Both certificates"], ["சாதிச் சான்றிதழ் மட்டும் உள்ளது", "Community certificate only"], ["எதுவும் இல்லை", "Neither"]
+      ]},
+      { section: "அரசு ஆவணங்கள் மற்றும் நலத்திட்டங்கள் · Documents & social entitlements", title: "குடும்பத்தில் வங்கிக் கணக்கு உள்ளதா?", en: "Does your household have a bank account?", options: yesNo },
+      { section: "அரசு ஆவணங்கள் மற்றும் நலத்திட்டங்கள் · Documents & social entitlements", title: "உங்களிடம் 100 நாள் வேலைவாய்ப்புத் திட்ட அட்டை (MGNREGA Job Card) உள்ளதா?", en: "Does your household have an MGNREGA job card?", options: yesNo },
+      { section: "அரசு ஆவணங்கள் மற்றும் நலத்திட்டங்கள் · Documents & social entitlements", title: "அரசு உதவித்தொகை அல்லது ஓய்வூதியம் பெறுகிறீர்களா?", en: "Does anyone in your household receive a government benefit or pension?", options: yesNo, followup: { on: "ஆம்", label: "திட்டத்தின் பெயர் · Scheme name (optional)" } },
+      { section: "அரசு ஆவணங்கள் மற்றும் நலத்திட்டங்கள் · Documents & social entitlements", title: "அரசு நலத்திட்டங்கள் மற்றும் ஆவணங்களைப் பெறுவதில் ஏதேனும் சிரமங்கள் உள்ளனவா?", en: "Do you face any difficulty accessing government schemes or documents?", options: yesNo, followup: { on: "ஆம்", label: "என்ன சிரமம்? · What difficulty? (optional)" } },
+
+      { section: "அடிப்படைத் தேவைகள் · Community & household needs", title: "உங்கள் வீட்டில் தனிநபர் கழிப்பறை வசதி உள்ளதா?", en: "Does your home have access to a private toilet?", options: [
+        ["ஆம், பயன்பாட்டில் உள்ளது", "Yes, and it is in use"], ["உள்ளது, ஆனால் பயன்பாட்டில் இல்லை", "Yes, but it is not in use"], ["இல்லை", "No · shared toilet / open defecation"]
+      ]},
+      { section: "அடிப்படைத் தேவைகள் · Community & household needs", title: "குடிநீர் வசதி எவ்வாறு கிடைக்கிறது?", en: "How does your household access drinking water?", options: [
+        ["வீட்டு குழாய் இணைப்பு", "Household tap connection"], ["தெருக் குழாய் / பொது கிணறு", "Street tap / public well"], ["கேன் குடிநீர் விலைக்கு வாங்குகிறோம்", "Purchased bottled water"]
+      ]},
+      { section: "அடிப்படைத் தேவைகள் · Community & household needs", title: "உங்கள் பகுதிக்கு மிக அவசியமாகத் தேவைப்படும் அடிப்படை வசதி எது?", en: "Which basic services does your community need most?", multi: true, limit: 2, options: [
+        ["மருத்துவமனை / ஆரம்ப சுகாதார நிலைய வசதி", "Hospital / primary health centre"], ["வேலைவாய்ப்பு மற்றும் திறன் மேம்பாட்டுப் பயிற்சி", "Employment & skills training"], ["சாலை, தெருவிளக்கு மற்றும் கழிவுநீர் வடிகால் வசதி", "Roads, streetlights & drainage"], ["பள்ளிகள் மற்றும் உயர்கல்வி வசதி", "Schools & higher education"]
+      ]},
+
+      { section: "இளைஞர்கள் மற்றும் திறன் பயிற்சி · Youth & skill training", title: "உங்கள் குடும்பத்தில் 17 முதல் 25 வயதுக்குட்பட்ட இளைஞர்கள் உள்ளார்களா?", en: "Are there young people aged 17–25 in your household?", options: yesNo, youthGate: true, followup: { on: "ஆம்", label: "எத்தனை பேர்? · How many? (optional)", input: "number" } },
+      { section: "இளைஞர்கள் மற்றும் திறன் பயிற்சி · Youth & skill training", title: "அந்த இளைஞர்களின் தற்போதைய கல்வித் தகுதி என்ன?", en: "What is their current education level?", options: [
+        ["10-ஆம் வகுப்பு தேர்ச்சி / தோல்வி", "10th standard · passed / not passed"], ["12-ஆம் வகுப்பு (அறிவியல் பிரிவு)", "12th standard · Science"], ["12-ஆம் வகுப்பு (மற்ற பிரிவுகள்)", "12th standard · Arts / Commerce / Vocational"], ["பட்டப்படிப்பு / டிப்ளமோ", "Degree / diploma"]
+      ]},
+      { section: "இளைஞர்கள் மற்றும் திறன் பயிற்சி · Youth & skill training", title: "அவர்கள் தற்போது என்ன செய்து கொண்டிருக்கிறார்கள்?", en: "What are they currently doing?", options: [
+        ["கல்லூரியில் படித்துக் கொண்டிருக்கிறார்கள்", "Studying in college"], ["வேலைக்குச் செல்கிறார்கள்", "Working"], ["படிப்பை நிறுத்திவிட்டு வீட்டில் உள்ளார்கள்", "Left studies and staying at home"]
+      ]},
+      { section: "இளைஞர்கள் மற்றும் திறன் பயிற்சி · Youth & skill training", title: "மருத்துவம் மற்றும் செவிலியர் துறையில் சேர்ந்து படிக்க விருப்பம் உள்ளதா?", en: "Would they be interested in a medical or nursing course (ANM / GNM / B.Sc Nursing)?", options: [
+        ["ஆம், மிகுந்த ஆர்வம் உள்ளது", "Yes, very interested"], ["கல்வி உதவித்தொகை / கட்டணச் சலுகை கிடைத்தால்", "Yes, if a scholarship or fee concession is available"], ["இல்லை", "No"]
+      ]},
+      { section: "இளைஞர்கள் மற்றும் திறன் பயிற்சி · Youth & skill training", title: "செவிலியர் பயிற்சியில் சேர விருப்பமுள்ள இளைஞரின் விவரம்", en: "Details of a young person interested in nursing training", type: "fields", fields: [
+        ["பெயர்", "Name"], ["வயது & பாலினம்", "Age & gender"], ["கல்வித் தகுதி & மதிப்பெண் (%)", "Education & marks (%)"], ["தொலைபேசி எண்", "Phone number"]
+      ]},
+      { section: "இளைஞர்கள் மற்றும் திறன் பயிற்சி · Youth & skill training", title: "திறன் பயிற்சி மேற்கொள்ள விருப்பம் உள்ளதா?", en: "Would anyone be interested in skills training?", options: yesNo, skills: [
+        ["கணினி மற்றும் தகவல் தொழில்நுட்பப் பயிற்சி", "Computer / IT & Tally"], ["தையல் மற்றும் ஆடை வடிவமைப்புப் பயிற்சி", "Tailoring & garment making"], ["எலக்ட்ரீசியன் / பிளம்பிங் / ஏசி மெக்கானிக்", "Electrician / plumbing / AC mechanic"], ["அழகுக்கலைப் பயிற்சி", "Beautician course"], ["மற்றவை", "Other"]
+      ], followup: { on: "ஆம்", label: "விருப்பமான பயிற்சியைத் தேர்ந்தெடுக்கவும் · Select a preferred course", kind: "skills" } }
+    ];
+
+    const answers = {};
+    let current = 0;
+    let visibleQuestions = questions.length;
+    const quiz = document.getElementById("quiz");
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function savedValue(id, key) {
+      return answers[id] && answers[id][key] ? answers[id][key] : "";
+    }
+
+    function renderOptions(question, index, options, multi, nameSuffix, checkedValues) {
+      return `<div class="choices">${options.map(([ta, en], optionIndex) => {
+        const checked = checkedValues.includes(ta);
+        const inputType = multi ? "checkbox" : "radio";
+        const inputName = `q${index}${nameSuffix}`;
+        const disabled = multi && !checked && checkedValues.length >= question.limit ? "disabled" : "";
+        return `<label class="choice">
+          <input type="${inputType}" name="${inputName}" value="${escapeHTML(ta)}" ${checked ? "checked" : ""} ${disabled}>
+          <span class="choice-copy"><span>${escapeHTML(ta)}</span><small>${escapeHTML(en)}</small></span>
+        </label>`;
+      }).join("")}</div>`;
+    }
+
+    function renderQuestion() {
+      const question = questions[current];
+      const saved = answers[current] || {};
+      const selected = saved.selected ? (Array.isArray(saved.selected) ? saved.selected : [saved.selected]) : [];
+      const progress = Math.round(((current + 1) / visibleQuestions) * 100);
+      let answersMarkup = "";
+
+      if (question.fields) {
+        answersMarkup = `<div class="field-grid">${question.fields.map(([ta, en], i) => `
+          <label class="field"><span class="field-label">${escapeHTML(ta)} · ${escapeHTML(en)}</span>
+            <input class="text-input" name="field${i}" value="${escapeHTML(saved["field" + i] || "")}" placeholder="Type your answer…" ${ta.includes("தொலைபேசி") ? 'type="tel"' : ""}>
+          </label>`).join("")}</div>`;
+      } else {
+        answersMarkup = renderOptions(question, current, question.options, !!question.multi, "", selected);
+        if (question.multi) answersMarkup = `<p class="hint">தேர்ந்தெடுக்கவும் · Choose up to ${question.limit}</p>${answersMarkup}`;
+        if (question.followup) {
+          const follow = question.followup;
+          const visible = selected.includes(follow.on);
+          let followInput = "";
+          if (follow.kind === "skills") {
+            const skillsSelected = saved.skills || [];
+            followInput = renderOptions(question, current, question.skills, true, "skills", skillsSelected);
+          } else {
+            followInput = `<input class="text-input" name="followup" ${follow.input ? `type="${follow.input}" min="0" step="any"` : "type=\"text\""} value="${escapeHTML(saved.followup || "")}" placeholder="Type your answer…">`;
+          }
+          answersMarkup += `<div class="conditional ${visible ? "visible" : ""}" id="followup">
+            <p class="subquestion">${escapeHTML(follow.label)}</p>${followInput}
+          </div>`;
+        }
+      }
+
+      quiz.innerHTML = `
+        <div class="progress-card">
+          <div class="progress-meta"><span><strong>Question ${current + 1}</strong> of ${visibleQuestions}</span><span>${progress}% complete</span></div>
+          <div class="progress-track" role="progressbar" aria-label="Survey progress" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width:${progress}%"></div></div>
+        </div>
+        <div class="section-label"><span class="section-icon">✳</span>${escapeHTML(question.section)}</div>
+        <article class="question-card" key="${current}">
+          <div class="question-top"><span class="question-number">Question ${String(current + 1).padStart(2, "0")}</span><span class="question-type">${question.fields ? "Short answer" : question.multi ? "Choose up to 2" : question.followup ? "Select one" : "Select one"}</span></div>
+          <h2>${escapeHTML(question.title)}</h2><p class="english">${escapeHTML(question.en)}</p>
+          <div class="answer-area">${answersMarkup}</div>
+        </article>
+        <nav class="controls" aria-label="Survey navigation">
+          <button class="btn" id="back" ${current === 0 ? "disabled" : ""}>← <span>Back</span></button>
+          <div class="controls-right">
+            <button class="btn btn-quiet" id="skip">Skip</button>
+            <button class="btn btn-primary" id="next">${current === questions.length - 1 || current === visibleQuestions - 1 ? "Finish" : "Continue"} <span>→</span></button>
+          </div>
+        </nav>`;
+
+      quiz.querySelectorAll('input[type="radio"]').forEach(input => input.addEventListener("change", () => {
+        const follow = quiz.querySelector("#followup");
+        if (follow) {
+          const condition = question.followup.on;
+          const selectedInput = quiz.querySelector('input[type="radio"]:checked');
+          follow.classList.toggle("visible", selectedInput && selectedInput.value === condition);
+        }
+        saveCurrent();
+      }));
+      quiz.querySelectorAll('input[type="checkbox"]').forEach(input => input.addEventListener("change", () => {
+        if (question.multi) {
+          const checked = quiz.querySelectorAll('input[name="q' + current + '"]:checked');
+          if (checked.length > question.limit) input.checked = false;
+          const all = quiz.querySelectorAll('input[name="q' + current + '"]');
+          all.forEach(item => { item.disabled = !item.checked && checked.length >= question.limit; });
+        }
+        saveCurrent();
+      }));
+      quiz.querySelectorAll("input[type='text'], input[type='number'], input[type='tel']").forEach(input => input.addEventListener("input", saveCurrent));
+
+      quiz.querySelector("#back").addEventListener("click", () => { saveCurrent(); current--; renderQuestion(); });
+      quiz.querySelector("#skip").addEventListener("click", () => advance(true));
+      quiz.querySelector("#next").addEventListener("click", () => advance(false));
+    }
+
+    function saveCurrent() {
+      const question = questions[current];
+      const entry = {};
+      if (question.fields) {
+        question.fields.forEach((_, i) => {
+          const input = quiz.querySelector(`[name="field${i}"]`);
+          if (input) entry["field" + i] = input.value;
+        });
+      } else {
+        const selected = [...quiz.querySelectorAll('input[name="q' + current + '"]:checked')].map(input => input.value);
+        if (selected.length) entry.selected = question.multi ? selected : selected[0];
+        const followup = quiz.querySelector('[name="followup"]');
+        if (followup) entry.followup = followup.value;
+        const skills = [...quiz.querySelectorAll('input[name="q' + current + 'skills"]:checked')].map(input => input.value);
+        if (skills.length) entry.skills = skills;
+      }
+      answers[current] = entry;
+    }
+
+    function advance(skipped) {
+      if (!skipped) saveCurrent();
+      if (questions[current].youthGate && answers[current] && answers[current].selected === "இல்லை") {
+        visibleQuestions = current + 1;
+        showCompletion(true);
+        return;
+      }
+      if (current >= questions.length - 1) {
+        showCompletion(false);
+        return;
+      }
+      current++;
+      renderQuestion();
+    }
+
+    function showCompletion(early) {
+      const answered = Object.keys(answers).filter(index => {
+        const answer = answers[index];
+        return answer && Object.values(answer).some(value => Array.isArray(value) ? value.length : String(value).trim());
+      }).length;
+      quiz.innerHTML = `<section class="completion">
+        <div class="complete-icon" aria-hidden="true">✓</div>
+        <h2>${early ? "Thank you for sharing" : "Survey complete"}</h2>
+        <p>${early ? "Your responses are complete. Since there are no young people aged 17–25 in your household, the survey ends here as intended." : "Thank you for taking the time to share about your household and community. Your responses can help identify local needs and opportunities."}</p>
+        <div class="summary">
+          <div class="summary-row"><span>Questions completed</span><span>${visibleQuestions}</span></div>
+          <div class="summary-row"><span>Questions answered</span><span>${answered}</span></div>
+          <div class="summary-row"><span>Response handling</span><span>Session only · not saved</span></div>
+        </div>
+        <button class="btn btn-primary" id="restart">Start again <span>↻</span></button>
+      </section>`;
+      quiz.querySelector("#restart").addEventListener("click", () => {
+        Object.keys(answers).forEach(key => delete answers[key]);
+        current = 0;
+        visibleQuestions = questions.length;
+        renderQuestion();
+      });
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
